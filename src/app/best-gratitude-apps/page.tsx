@@ -154,6 +154,17 @@ export default function BestGratitudeAppsPage() {
         </ul>
       </section>
 
+      <section className="card card--cream" aria-labelledby="pairs-heading">
+        <h2 id="pairs-heading">Pairs well with</h2>
+        <p className="card__body">
+          If the new daily habit you're building is cutting back on alcohol,{" "}
+          <a href="https://sobriety-calculator.com/" rel="noopener">
+            Sobriety Calculator
+          </a>{" "}
+          is a free tool that shows exactly how many alcohol-free days you've had. That's a lovely good moment to make.
+        </p>
+      </section>
+
       <section className="card card--cyan" aria-labelledby="faq-heading">
         <h2 id="faq-heading">Questions</h2>
         {FAQ.map((item) => (
