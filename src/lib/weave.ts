@@ -198,7 +198,7 @@ export function appExcavateUserText(input: {
       ? `Photo notes (use only if they name what is in the frame):\n${input.photoNotes}`
       : "No extra photo notes.",
     caption ? `Caption already given: ${caption}` : "No caption yet. They will answer next in their own words.",
-    "Under 45 words: the plain description of the concrete still. If horrific: BLOCK.",
+    "Under 45 words: the poetic description of what is truly there. If horrific: BLOCK.",
   ].join("\n\n");
 }
 

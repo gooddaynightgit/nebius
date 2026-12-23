@@ -133,7 +133,7 @@ describe("ingest and weave fallbacks", () => {
     expect(SUPER_WEAVE_SYSTEM).toMatch(/hunted good moment/);
     expect(APP_EXCAVATE_SYSTEM).toMatch(/first look inside GoodDayNight/);
     expect(APP_EXCAVATE_SYSTEM).toMatch(/under 45 words/);
-    expect(APP_EXCAVATE_SYSTEM).toMatch(/plain description/);
+    expect(APP_EXCAVATE_SYSTEM).toMatch(/poetic description/);
     expect(APP_EXCAVATE_SYSTEM).not.toMatch(/don't|do not say|avoid the word/i);
     for (const system of [
       APP_REFLECT_SYSTEM,
@@ -499,7 +499,7 @@ describe("ingest and weave fallbacks", () => {
       hasImage: true,
     });
     expect(excavateUser).toMatch(/Witness only what is visibly in the frame/);
-    expect(excavateUser).toMatch(/plain description/);
+    expect(excavateUser).toMatch(/poetic description/);
     expect(excavateUser).toMatch(/Under 45 words/);
     expect(excavateUser).not.toMatch(/Ahh \/ Ooh-la-la \/ Mmm/);
     expect(excavateUser).not.toContain(HUMBLE_CLOSERS[0]);

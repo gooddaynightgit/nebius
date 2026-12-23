@@ -1,3 +1,4 @@
+import { BEDROCK_MODELS, bedrockComplete, hasBedrock } from "./bedrock";
 import { MODELS, MODEL_DEFAULTS, hasTokenFactoryKey, tokenFactoryBase } from "./config";
 
 export type ChatMessage = {
@@ -22,6 +23,9 @@ export async function chatComplete(options: {
   temperature?: number;
   maxTokens?: number;
 }): Promise<{ text: string; model: string }> {
+  if (hasBedrock()) {
+    return { text: stripReasoning(await bedrockComplete(options)), model: options.model };
+  }
   if (!hasTokenFactoryKey()) {
     throw new Error("NEBIUS_API_KEY is not set");
   }
@@ -55,13 +59,14 @@ export async function completeWithFallback(
   options?: { temperature?: number; maxTokens?: number },
 ): Promise<{ text: string; model: string }> {
   let lastError: unknown;
-  for (const model of models.filter(Boolean)) {
+  const ids = hasBedrock() ? BEDROCK_MODELS : models.filter(Boolean);
+  for (const model of ids) {
     try {
       return await chatComplete({ model, messages, ...options });
     } catch (error) {
       lastError = error;
       const message = error instanceof Error ? error.message : String(error);
-      console.warn(`[token-factory] ${model} failed: ${message.slice(0, 240)}`);
+      console.warn(`[${hasBedrock() ? "bedrock" : "token-factory"}] ${model} failed: ${message.slice(0, 240)}`);
     }
   }
   throw lastError instanceof Error ? lastError : new Error("All models failed");

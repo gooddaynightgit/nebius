@@ -78,8 +78,9 @@ export const MODELS = {
   },
 };
 
+/** True when a live model can be called: Token Factory, or Bedrock when its role is set. */
 export function hasTokenFactoryKey(): boolean {
-  return Boolean(process.env.NEBIUS_API_KEY?.trim());
+  return Boolean(process.env.NEBIUS_API_KEY?.trim() || process.env.BEDROCK_ROLE_ARN?.trim());
 }
 
 export function useUltra(): boolean {
