@@ -13,6 +13,20 @@ export const EXCAVATE_OPENERS = [
 ] as const;
 
 export const HUMBLE_CLOSERS = [
+  "Did I catch the beauty of it?",
+  "Is this the glow of your moment?",
+  "Does this feel like your moment?",
+  "Is this the treasure you found?",
+  "Did I see its light?",
+  "Is this the joy you're holding?",
+  "Does this shine the way you saw it?",
+  "Is this the good you noticed?",
+  "Did I find its sweetness?",
+  "Is this your golden moment?",
+] as const;
+
+/** Earlier questions, kept so they still come off moments saved with them. */
+const EARLIER_CLOSERS = [
   "Wanted to confirm I read that correctly?",
   "Checking that I understood it properly?",
   "Did I interpret that accurately?",
@@ -100,7 +114,7 @@ function stripKnownCloser(text: string): string {
   let body = text;
   for (let i = 0; i < 2; i += 1) {
     const lower = body.toLowerCase();
-    const closer = HUMBLE_CLOSERS.find((line) => lower.endsWith(line.toLowerCase()));
+    const closer = [...HUMBLE_CLOSERS, ...EARLIER_CLOSERS].find((line) => lower.endsWith(line.toLowerCase()));
     if (!closer) break;
     body = body.slice(0, body.length - closer.length).replace(/[\s.!?…]+$/, "").trim();
   }

@@ -44,21 +44,12 @@ body:has(.step-pin) {
   padding-bottom: calc(2.75rem + 0.5rem + 48px + 0.55rem + 4.25rem + env(safe-area-inset-bottom));
 }
 
-body:has(.share-pin) {
-  padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem + 5.25rem);
-}
 
-body:has(.step-pin):has(.share-pin) {
-  padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem + 3.25rem + 0.55rem + 5.25rem);
-}
 
 body:has(.step-float) {
   padding-bottom: var(--step-float-clearance);
 }
 
-body:has(.step-float):has(.share-pin) {
-  padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.45rem + 44px + 0.45rem + 6.25rem + 1.15rem);
-}
 
 img,
 svg {
@@ -2134,36 +2125,31 @@ body:has(.about-screen) {
   width: max-content;
 }
 
-/* Result-screen Share sits on the right, in the same slot as a pinned step button. */
-.btn.share-pin {
-  position: fixed;
-  z-index: 44;
-  left: auto;
-  right: max(0.7rem, env(safe-area-inset-right));
-  bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem);
-  width: max-content;
-  max-width: min(18rem, calc(100vw - 1.4rem - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  margin: 0;
-  padding: 0.65rem 0.9rem;
+
+
+
+/* Result-screen Share: under the last line of the words, never over them. */
+.btn.share-below {
+  width: 100%;
+  margin: 1.1rem 0 0;
+  padding: 0.75rem 1rem;
+  justify-content: center;
   background: var(--lime);
   border-color: var(--lime);
   color: var(--navy);
-  font-weight: 700;
   line-height: 1.15;
   text-align: left;
   white-space: normal;
-  box-shadow: 0 8px 18px rgba(18, 40, 64, 0.28);
 }
 
-body:has(.step-pin) .share-pin {
-  bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem + 3.25rem + 0.55rem);
+.btn.share-below:hover,
+.btn.share-below:focus-visible {
+  background: #eaff6a;
+  border-color: #eaff6a;
+  color: var(--navy);
 }
 
-body:has(.step-float) .share-pin {
-  bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.45rem + 44px + 0.45rem);
-}
-
-.share-pin__copy {
+.share-below__copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2171,26 +2157,16 @@ body:has(.step-float) .share-pin {
   gap: 0.12rem;
 }
 
-.share-pin__action {
+.share-below__action {
   font-weight: 800;
 }
 
-.share-pin__note {
+.share-below__note {
   font-size: 0.78rem;
   font-weight: 650;
 }
 
-.share-pin:hover,
-.share-pin:focus-visible {
-  background: #eaff6a;
-  border-color: #eaff6a;
-  color: var(--navy);
-}
 
-.share-pin:focus-visible {
-  outline: 3px solid #122840;
-  outline-offset: 3px;
-}
 
 .moments-cta.step-pin {
   position: fixed;
@@ -3200,21 +3176,12 @@ body:has(.story-opening) .step-forward:has(.step-forward-arrow:disabled) .step-f
     padding-bottom: calc(2.75rem + 0.5rem + 48px + 0.55rem + 4.25rem + env(safe-area-inset-bottom));
   }
 
-  body:has(.share-pin) {
-    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem + 5.25rem);
-  }
 
-  body:has(.step-pin):has(.share-pin) {
-    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.55rem + 3.25rem + 0.55rem + 5.25rem);
-  }
 
   body:has(.step-float) {
     padding-bottom: var(--step-float-clearance);
   }
 
-  body:has(.step-float):has(.share-pin) {
-    padding-bottom: calc(2.75rem + env(safe-area-inset-bottom) + 0.5rem + 48px + 0.45rem + 44px + 0.45rem + 6.25rem + 1.15rem);
-  }
 
   .btn,
   .record__btn,
@@ -5695,7 +5662,6 @@ textarea.sg-heard {
 /* Every floating button above the menu is see-through, so the page's words show behind it.
    Light pages: navy outline and text. Dark pages (My feel good moment, About): lime. */
 .step-float,
-.btn.share-pin,
 .step-pin,
 .btn.step-pin,
 .moments-cta.step-pin {
@@ -5714,22 +5680,16 @@ textarea.sg-heard {
   color: var(--navy);
   opacity: 0.4;
 }
-
 .step-float__back:hover,
 .step-float__next:hover:not(:disabled),
-.btn.share-pin:hover,
-.btn.share-pin:focus-visible,
 .step-pin:hover,
 .moments-cta.step-pin:hover {
   background: rgba(22, 50, 74, 0.08);
   color: var(--navy);
 }
-
 body:has(#yours) .step-float,
-body:has(#yours) .btn.share-pin,
 body:has(#yours) .step-pin,
 body:has(.about-bg) .step-float,
-body:has(.about-bg) .btn.share-pin,
 body:has(.about-bg) .step-pin {
   border-color: var(--lime);
   color: var(--lime);
@@ -5746,17 +5706,43 @@ body:has(#yours) .step-float__next:disabled,
 body:has(.about-bg) .step-float__next:disabled {
   color: var(--lime);
 }
-
 body:has(#yours) .step-float__back:hover,
 body:has(#yours) .step-float__next:hover:not(:disabled),
-body:has(#yours) .btn.share-pin:hover,
-body:has(#yours) .btn.share-pin:focus-visible,
 body:has(#yours) .step-pin:hover,
 body:has(.about-bg) .step-float__back:hover,
 body:has(.about-bg) .step-float__next:hover:not(:disabled),
 body:has(.about-bg) .step-pin:hover {
   background: rgba(212, 255, 0, 0.12);
   color: var(--lime);
+}
+
+/* Phones: the step arrows stack in the clear strip beside the cards, so they never
+   cover a card. The next step's name is already in the header, and stays for screen readers. */
+@media (max-width: 640px) {
+  :root {
+    --step-float-height: 92px;
+  }
+
+  .step-float {
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .step-float__next {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .step-float__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* PayPal option under the unlock card. PayPal's own gold, our navy text. */

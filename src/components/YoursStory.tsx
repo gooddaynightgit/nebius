@@ -451,6 +451,22 @@ export default function YoursStory() {
                 readyBody
               )}
             </p>
+            <button
+              className="btn btn--keep btn--icon share-below"
+              type="button"
+              aria-label={`${LANDING.app.keepLabel}. ${shareLabel}`}
+              aria-busy={keepBusy}
+              disabled={keepBusy || !(state.photoId ?? state.story.captureIds[0])}
+              onClick={() => {
+                void keepTonight();
+              }}
+            >
+              <ShareIcon />
+              <span className="share-below__copy">
+                <span className="share-below__action">{keepBusy ? LANDING.app.keepBusy : LANDING.app.keep}</span>
+                <span className="share-below__note">{SAVED_MOMENT_EXPIRES_NOTE}</span>
+              </span>
+            </button>
             {cardError ? (
               <p className="notice" role="status">
                 {LANDING.app.keepFailed}
@@ -494,22 +510,6 @@ export default function YoursStory() {
             ) : null}
             </section>
           </div>
-          <button
-            className="btn btn--keep btn--icon share-pin"
-            type="button"
-            aria-label={`${LANDING.app.keepLabel}. ${shareLabel}`}
-            aria-busy={keepBusy}
-            disabled={keepBusy || !(state.photoId ?? state.story.captureIds[0])}
-            onClick={() => {
-              void keepTonight();
-            }}
-          >
-            <ShareIcon />
-            <span className="share-pin__copy">
-              <span className="share-pin__action">{keepBusy ? LANDING.app.keepBusy : LANDING.app.keep}</span>
-              <span className="share-pin__note">{SAVED_MOMENT_EXPIRES_NOTE}</span>
-            </span>
-          </button>
           </>
         ) : null}
       </main>

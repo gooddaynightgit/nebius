@@ -156,18 +156,14 @@ describe("purge expired saved moments from the vault", () => {
     expect(moments).toMatch(/ExpireSavedMoments/);
     expect(moments).not.toContain("earlier-stories");
     expect(story).toMatch(/keptSavedMoments/);
-    expect(story).toMatch(/share-pin/);
+    expect(story).toMatch(/share-below/);
+    expect(story.indexOf("share-below")).toBeGreaterThan(story.indexOf("weaved-affirmation"));
     expect(story).toMatch(/SAVED_MOMENT_EXPIRES_NOTE/);
     expect(story).toMatch(/earlier-stories/);
     expect(joy).toMatch(/keptSavedMoments/);
-    expect(styles).toMatch(/\.btn\.share-pin\s*\{[^}]*position:\s*fixed;/);
-    expect(styles).toMatch(/\.btn\.share-pin\s*\{[^}]*z-index:\s*44;/);
-    expect(styles).toMatch(
-      /\.btn\.share-pin\s*\{[^}]*bottom:\s*calc\(2\.75rem \+ env\(safe-area-inset-bottom\) \+ 0\.5rem \+ 48px \+ 0\.55rem\);/,
-    );
-    expect(styles).toMatch(/\.btn\.share-pin\s*\{[^}]*right:\s*max\(0\.7rem, env\(safe-area-inset-right\)\);/);
+    expect(styles).toMatch(/\.btn\.share-below\s*\{/);
+    expect(styles).not.toMatch(/\.btn\.share-below\s*\{[^}]*position:/);
     expect(styles).toMatch(/\.account-menu\s*\{[^}]*z-index:\s*45;/);
-    expect(styles).toMatch(/body:has\(\.step-pin\) \.share-pin/);
   });
 });
 

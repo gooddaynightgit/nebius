@@ -104,7 +104,7 @@ describe("today's saved moments", () => {
     expect(route).toMatch(/todaySavedMoments\(listStories\(vault\), vault\.captures, today\)/);
     expect(route).toMatch(/latestMoments\(stories, \{ excludeId: currentId \}\)/);
     expect(route).toMatch(/purgeExpiredSavedMoments/);
-    expect(story).toMatch(/share-pin/);
+    expect(story).toMatch(/share-below/);
     expect(styles).toMatch(/\.noticing__label\s*\{[^}]*overflow-wrap:\s*break-word/);
     expect(styles).toMatch(/\.noticing__panel--saved\s*\{[^}]*overflow:\s*auto/);
     expect(styles).not.toMatch(/\.saved-today__link\s*\{[^}]*position:\s*fixed/);

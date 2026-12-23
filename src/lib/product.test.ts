@@ -163,16 +163,16 @@ describe("ingest and weave fallbacks", () => {
       "Gosh",
     ]);
     expect([...HUMBLE_CLOSERS]).toEqual([
-      "Wanted to confirm I read that correctly?",
-      "Checking that I understood it properly?",
-      "Did I interpret that accurately?",
-      "Am I seeing this correctly?",
-      "Can you verify I got that right?",
-      "Making certain I didn't misread it?",
-      "Was my take on that correct?",
-      "Confirming I caught that the way it was meant?",
-      "Did I get the right impression there?",
-      "Hoping to double-check what I saw?",
+      "Did I catch the beauty of it?",
+      "Is this the glow of your moment?",
+      "Does this feel like your moment?",
+      "Is this the treasure you found?",
+      "Did I see its light?",
+      "Is this the joy you're holding?",
+      "Does this shine the way you saw it?",
+      "Is this the good you noticed?",
+      "Did I find its sweetness?",
+      "Is this your golden moment?",
     ]);
     expect(APP_EXCAVATE_SYSTEM).not.toMatch(/Whoa you/);
     expect(APP_EXCAVATE_SYSTEM).not.toMatch(/Just making sure I saw that right\?/);
@@ -457,7 +457,7 @@ describe("ingest and weave fallbacks", () => {
     ].map((voice) => mockExcavation({ voice }));
     expect(new Set(voiced.map((line) => line.split(",")[0])).size).toBe(3);
     expect(voiced[1]).toMatch(/^Aha,/);
-    expect(voiced[1]).toMatch(/Wanted to confirm I read that correctly\?$/);
+    expect(voiced[1]).toMatch(/Did I catch the beauty of it\?$/);
     expect(excavation).toMatch(/Blossomimg tree/);
     expect(excavation).not.toMatch(/SUBJECTS & VIBE|CAPTION WHISPER/);
     expect(excavation).not.toMatch(/rain|wet|puddle/i);

@@ -42,9 +42,6 @@ describe("pinned step button", () => {
       /--step-float-clearance:\s*calc\(var\(--review-ticker-height\) \+ 0\.5rem \+ 48px \+ 0\.45rem \+ var\(--step-float-height\) \+ 24px\)/,
     );
     expect(styles).toMatch(/body:has\(\.step-float\)\s*\{[^}]*padding-bottom:\s*var\(--step-float-clearance\)/);
-    expect(styles).toMatch(
-      /body:has\(\.step-float\):has\(\.share-pin\)\s*\{[^}]*padding-bottom:\s*calc\(2\.75rem \+ env\(safe-area-inset-bottom\) \+ 0\.5rem \+ 48px \+ 0\.45rem \+ 44px \+ 0\.45rem \+ 6\.25rem \+ 1\.15rem\);/,
-    );
     expect(styles).toMatch(/\.step-float\s*\{[^}]*position:\s*fixed;/);
     expect(styles).toMatch(/\.step-float\s*\{[^}]*z-index:\s*44;/);
     expect(styles).toMatch(

@@ -32,6 +32,15 @@ describe("keepsake closing lines", () => {
     expect(withClosingLine(out, () => 0.125)).toBe(out);
   });
 
+  it("never repeats the story's own praise word in the close", () => {
+    const luminous = "Today, I savoured the grapes, woven into the tapestry of my life. Luminous.";
+    for (let step = 0; step < 40; step += 1) {
+      const out = withClosingLine(luminous, () => step / 40);
+      expect(out.match(/luminous/gi)).toHaveLength(1);
+      expect(KEEPSAKE_CLOSING_LINES).toContain(splitKeepsakeClosing(out).closing);
+    }
+  });
+
   it("strips a model-written copy of any list line before appending", () => {
     const copied = `${STORY}\n\nI embrace this moment. It\u2019s breathtaking - the joy and awe of simply being.`;
     expect(stripTrailingClosing(copied)).toBe(STORY);

@@ -91,10 +91,22 @@ export function stripTrailingClosing(text: string): string {
   return next;
 }
 
-/** Weaving story, then exactly one blank line, then a chosen close. */
+const CLOSING_PRAISE = /It's (\w+) \u2013/;
+
+/** True when the close would say a praise word the story has already used, like "Luminous. It's luminous". */
+function echoesStory(line: string, story: string): boolean {
+  const praise = CLOSING_PRAISE.exec(line)?.[1];
+  return Boolean(praise) && new RegExp(`\\b${praise}\\b`, "i").test(story);
+}
+
+/** Weaving story, then exactly one blank line, then a chosen close that does not repeat its praise word. */
 export function withClosingLine(body: string, random: () => number = Math.random): string {
   const story = stripTrailingClosing(body).trimEnd();
-  return `${story}\n\n${pickClosingLine(random)}`;
+  const picked = pickClosingLine(random);
+  if (!echoesStory(picked, story)) return `${story}\n\n${picked}`;
+  const fresh = KEEPSAKE_CLOSING_LINES.filter((line) => !echoesStory(line, story));
+  const index = Math.min(fresh.length - 1, Math.floor(random() * fresh.length));
+  return `${story}\n\n${fresh[index]}`;
 }
 
 export function splitKeepsakeClosing(text: string): { story: string; closing: string } {
