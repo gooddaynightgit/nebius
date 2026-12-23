@@ -4964,6 +4964,33 @@ textarea.sg-heard {
   height: 1.1rem;
 }
 
+/* Phones: Prev, Stop and Next share the row equally, so all three fit inside the card. */
+@media (max-width: 640px) {
+  .sg-page nav.sg-top {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .sg-page .sg-top .sg-ctl {
+    justify-self: stretch;
+    gap: 0.25rem;
+    padding: 0.35rem 0.3rem;
+  }
+
+  .sg-page .sg-top .sg-ctl svg {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (max-width: 345px) {
+  .sg-page .sg-top .sg-ctl svg {
+    display: none;
+  }
+}
+
 .sg-page .sg-ctl--stop {
   background: var(--navy);
   color: var(--lime);
