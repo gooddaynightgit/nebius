@@ -5,8 +5,9 @@ export const GUIDE = {
   welcome: "Welcome to GoodDayNight. Let's find one good moment from today.",
   joyAsk: "Which good feeling is yours today?",
   joyList: `${accordionJoys().map((joy) => joy.title.replace(/,/g, "")).join(". ")}.`,
-  joyHow: "Say one, or tap it.",
-  joyTap: "Take your time. Tap the one that feels like yours.",
+  joyFlip: "Or, for a day that needs a lift, there is, flip it. I'll guide you to something good.",
+  joyHow: "Say the one you'd love, or tap it.",
+  joyTap: "Take your time. Tap the good feeling that's yours, or tap, flip it.",
   photo: "Show me your good moment. Take a photo, or choose one.",
   good: "What is the good in this moment?",
   glow: "Wonderful. Let's make it glow.",
@@ -54,6 +55,9 @@ export function heardJoyId(said: string): string | null {
   }
   return tie ? null : best;
 }
+
+/** They chose the voice option at the bottom of the page. */
+export const heardFlip = (said: string): boolean => /\b(flip|lift|not feeling)/i.test(said);
 
 /** Yes, no, or null when it is neither. */
 export function heardYesNo(said: string): "yes" | "no" | null {

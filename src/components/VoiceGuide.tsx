@@ -6,15 +6,15 @@ import { GUIDE } from "@/lib/guide-lines";
 import { say, startGuide, stopGuide, takeTurn, useVoiceGuide } from "@/lib/voice-guide";
 
 /** The first tap on the home page: it opens the next page and starts Arthur. */
-export function GuideStart({ children }: { children: ReactNode }) {
+export function GuideStart({ children, welcome = true }: { children: ReactNode; welcome?: boolean }) {
   return (
-    <span style={{ display: "contents" }} onClickCapture={() => startGuide(true)}>
+    <span style={{ display: "contents" }} onClickCapture={() => startGuide(welcome)}>
       {children}
     </span>
   );
 }
 
-const JOURNEY = ["/app/joy", "/app", "/app/yours", "/signin", "/moments", "/paid"];
+const JOURNEY = ["/app/joy", "/app", "/app/yours", "/signin", "/moments", "/paid", "/good-news"];
 
 /** Speaks on the pages that only need one line, and goes quiet away from the journey. */
 export function GuideOnPages() {
@@ -38,10 +38,10 @@ export function GuideOnPages() {
 }
 
 /** Always in the bar at the top of the journey: start the voice, or stop it. */
-export function GuideButton() {
+export function GuideButton({ idle = "Guide me by voice" }: { idle?: string }) {
   const { on, status } = useVoiceGuide();
   const blocked = on && status === "blocked";
-  const label = !on ? "Guide me by voice" : blocked ? "Tap for voice" : status === "listening" ? "Listening… tap to stop" : "Stop voice";
+  const label = !on ? idle : blocked ? "Tap for voice" : status === "listening" ? "Listening… tap to stop" : "Stop voice";
   return (
     <button
       type="button"

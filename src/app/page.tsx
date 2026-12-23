@@ -72,12 +72,14 @@ export default function HomePage() {
               </span>
             </Link>
           </GuideStart>
+          <GuideStart welcome={false}>
           <Link className="shape-cta shape-cta--square" href={GOOD_NEWS_HREF}>
             <span className="shape-cta__core">
               <span className="shape-cta__main">{GOOD_NEWS_LABEL}</span>
               <Arrow />
             </span>
           </Link>
+          </GuideStart>
         </nav>
         <HappyBubble text="Something good is happening!" />
       </main>

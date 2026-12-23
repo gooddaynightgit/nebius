@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { GUIDE, heardCaption, heardJoyId, heardYesNo, isGuideLine } from "./guide-lines";
+import { GUIDE, heardCaption, heardFlip, heardJoyId, heardYesNo, isGuideLine } from "./guide-lines";
 import { accordionJoys } from "./landing";
 
 describe("the voice guide", () => {
   it("knows each good feeling when its name is said", () => {
     for (const joy of accordionJoys()) expect(heardJoyId(joy.title)).toBe(joy.id);
     expect(heardJoyId("um the sunlight please")).toBe("morning-sunlight");
+    expect(heardFlip("flip it")).toBe(true);
+    expect(GUIDE.joyFlip).toContain("flip it");
+    for (const joy of accordionJoys()) expect(heardFlip(joy.title)).toBe(false);
     expect(heardJoyId("bananas")).toBeNull();
     expect(heardJoyId("")).toBeNull();
   });

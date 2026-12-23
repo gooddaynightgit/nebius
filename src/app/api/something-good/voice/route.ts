@@ -1,5 +1,6 @@
 import { SG_SPEAK_MAX, SG_SPEAK_RATE, isWelcomeLine, speakAsArthur } from "@/lib/arthur";
 import { isGuideLine } from "@/lib/guide-lines";
+import { isGoodNewsLine } from "@/lib/good-news-voice";
 import { hasBedrock } from "@/lib/bedrock";
 import { badRequest, json } from "@/lib/http";
 import { readOtpSession } from "@/lib/session";
@@ -15,7 +16,7 @@ export async function POST(request: Request) {
   const text = typeof body?.text === "string" ? body.text.trim() : "";
   const rate: SgRate = typeof body?.rate === "string" && Object.hasOwn(SG_SPEAK_RATE, body.rate) ? (body.rate as SgRate) : "slow";
   if (!text || text.length > SG_SPEAK_MAX) return badRequest("Nothing to say.");
-  if (!isWelcomeLine(text) && !isGuideLine(text) && !(await readOtpSession())?.email) return json({ ok: false }, 401);
+  if (!isWelcomeLine(text) && !isGuideLine(text) && !isGoodNewsLine(text) && !(await readOtpSession())?.email) return json({ ok: false }, 401);
   if (!hasBedrock()) return json({ ok: false }, 503);
   try {
     const audio = await speakAsArthur(text, rate);

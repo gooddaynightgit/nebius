@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GoodNewsVoice from "@/components/GoodNewsVoice";
 import KindWords from "@/components/KindWords";
 import SiteFooter from "@/components/SiteFooter";
 import { WEAVE_HREF } from "@/lib/guide-pages";
@@ -10,6 +11,7 @@ import {
   jsonLdHtml,
   siteJsonLd,
 } from "@/lib/home-doors";
+import { STUDY_HEADING, STUDY_TEXT } from "@/lib/good-news-voice";
 import { KIND_WORDS_LIMIT } from "@/lib/review-copy";
 import { listPublishedReviews } from "@/lib/review";
 import { siteTitleMetadata } from "@/lib/site-title";
@@ -61,6 +63,7 @@ export default async function GoodNewsPage() {
           GoodDayNight
         </Link>
       </header>
+      <GoodNewsVoice />
 
       <main id="main">
         <section className="card card--mint" aria-labelledby="good-news-heading">
@@ -68,14 +71,14 @@ export default async function GoodNewsPage() {
         </section>
 
         <section className="card card--lavender home-lead">
-          <p className="card__body">{FEEL_GOOD_LEAD}</p>
+          <p className="card__body" id="good-news-lead">{FEEL_GOOD_LEAD}</p>
         </section>
 
 
         <section className="card card--cream home-study" aria-labelledby="study-heading">
-          <h2 id="study-heading">Letting the habit of looking rewire how I feel</h2>
+          <h2 id="study-heading">{STUDY_HEADING}</h2>
           <p className="card__body" style={{ marginTop: "0.85rem" }}>
-            In a well-known study, people who wrote down three good things each night for one week felt happier, and the effect lasted up to six months. GoodDayNight builds on that same simple habit: notice what went well today, save it, and get it reflected back to you in a few warm words.
+            {STUDY_TEXT}
           </p>
           <a
             className="private-note paid-open"
@@ -92,8 +95,8 @@ export default async function GoodNewsPage() {
 
         <section className="card card--peach home-questions" aria-labelledby="questions-heading">
           <h2 id="questions-heading">Questions</h2>
-          {GOOD_NEWS_FAQ.map((item) => (
-            <div key={item.q}>
+          {GOOD_NEWS_FAQ.map((item, index) => (
+            <div key={item.q} id={`question-${index}`}>
               <h3>{item.q}</h3>
               <p className="card__body">{item.a}</p>
             </div>

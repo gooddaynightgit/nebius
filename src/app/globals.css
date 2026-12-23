@@ -5885,3 +5885,25 @@ body:has(.step-float) .moments-stack {
     margin: -1.35rem auto 0.3rem;
   }
 }
+
+/* Good news has no top bar, so the voice button stays in reach at the top right. */
+.guide-float {
+  position: sticky;
+  top: calc(0.6rem + env(safe-area-inset-top));
+  z-index: 25;
+  display: flex;
+  justify-content: flex-end;
+  height: 2.4rem;
+  margin: -3.05rem 0 0.65rem;
+  pointer-events: none;
+}
+
+.guide-float .guide-button {
+  flex: 0 0 auto;
+  margin: 0;
+  pointer-events: auto;
+}
+
+#feel-good-visual {
+  scroll-margin-top: 12rem;
+}

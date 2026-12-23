@@ -834,7 +834,7 @@ describe("landing", () => {
     expect(page).toContain("href={FEEL_GOOD_HREF}");
     expect(page).not.toContain("CreateStoryButton");
     expect(page).not.toContain("Gooddaynight does");
-    expect(readFileSync(path.resolve("src/app/good-news/page.tsx"), "utf8")).toContain("habit of looking");
+    expect(readFileSync(path.resolve("src/lib/good-news-voice.ts"), "utf8")).toContain("habit of looking");
     expect(copy).not.toContain("habit of looking");
     expect(copy).toContain("One good moment today");
     expect(copy).toContain("Lay the picture here.");

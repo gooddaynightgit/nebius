@@ -11,8 +11,8 @@ import { withClientClock, useLocalDay } from "@/lib/client-day";
 import { readJson } from "@/lib/client-fetch";
 import { readChosenJoy, writeChosenJoy } from "@/lib/chosen-joy";
 import { localDay } from "@/lib/day";
-import { GUIDE, heardJoyId } from "@/lib/guide-lines";
-import { canHear, listen, prepare, say, takeTurn, useVoiceGuide, welcomeDue, welcomeSaid } from "@/lib/voice-guide";
+import { GUIDE, heardFlip, heardJoyId } from "@/lib/guide-lines";
+import { canHear, listen, myTurn, prepare, say, takeTurn, useVoiceGuide, welcomeDue, welcomeSaid } from "@/lib/voice-guide";
 import { restoredJoyId } from "@/lib/journey";
 import { useRegisterStepForward } from "@/components/step-forward";
 import { LANDING, accordionJoys, getJoyById, type JoyType } from "@/lib/landing";
@@ -167,20 +167,31 @@ export default function JoyStudio() {
     if (!guide.on || (pathname && pathname !== "/app/joy")) return;
     const mine = takeTurn();
     setVisualOpen(true);
-    prepare([GUIDE.joyAsk, GUIDE.joyList, GUIDE.joyHow]);
+    prepare([GUIDE.joyAsk, GUIDE.joyList, GUIDE.joyFlip, GUIDE.joyHow]);
     void (async () => {
       if (welcomeDue()) {
         if (!(await say(GUIDE.welcome, mine))) return;
         welcomeSaid();
       }
       for (const line of [GUIDE.joyAsk, GUIDE.joyList]) if (!(await say(line, mine))) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const show = (id: string, block: ScrollLogicalPosition) =>
+        document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block });
+      show("voice-heading", "center");
+      if (!(await say(GUIDE.joyFlip, mine))) return;
+      show("feel-good-visual", "start");
       if (!canHear()) {
         await say(GUIDE.joyTap, mine);
         return;
       }
       if (!(await say(GUIDE.joyHow, mine))) return;
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        const joy = getJoyById(heardJoyId((await listen(mine)) ?? ""));
+        const said = (await listen(mine)) ?? "";
+        if (heardFlip(said) && myTurn(mine)) {
+          router.push("/something-good");
+          return;
+        }
+        const joy = getJoyById(heardJoyId(said));
         if (joy) {
           pickJoyRef.current(joy);
           return;
@@ -192,7 +203,7 @@ export default function JoyStudio() {
     return () => {
       takeTurn();
     };
-  }, [guide.on, guide.round, pathname]);
+  }, [guide.on, guide.round, pathname, router]);
 
   async function uploadPhoto(chosen?: JoyType) {
     const selectedJoy = chosen ?? getJoyById(selectedJoyId) ?? getJoyById(readChosenJoy(day));
