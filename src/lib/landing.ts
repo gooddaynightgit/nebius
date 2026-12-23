@@ -56,7 +56,7 @@ export const LANDING = {
       "Nothing happening — and it feeling like peace",
     ],
     photoHelp:
-      "A sky. A gift. A hello on the screen. A screenshot of 3 things you're grateful for — handwritten ones especially welcome ...",
+      "A sky. A gift. A hello on the screen. A handwritten note that made you smile.",
     yours: "My feel good moment",
     playbackLead: "Here's how it reads.",
     brand: "GoodDayNight",

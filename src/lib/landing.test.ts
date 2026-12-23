@@ -15,7 +15,7 @@ describe("landing copy", () => {
     expect(LANDING.moment.joyLegend).toBe("(pick one)");
     expect(LANDING.moment.joyLegend).not.toMatch(/What kind of quiet joy/i);
     expect(LANDING.app.photoHelp).toBe(
-      "A sky. A gift. A hello on the screen. A screenshot of 3 things you're grateful for — handwritten ones especially welcome ...",
+      "A sky. A gift. A hello on the screen. A handwritten note that made you smile.",
     );
     expect(LANDING.app.heading).toBe("Today.");
     expect(LANDING.app.noticingTitle).toBe("Moments worth noticing:");
