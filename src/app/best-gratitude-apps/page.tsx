@@ -123,7 +123,7 @@ export default function BestGratitudeAppsPage() {
             <strong>One moment, not a list:</strong> no pressure to find three things.
           </li>
           <li>
-            <strong>Feel good visual and voice:</strong> capture it the way it happened.
+            <strong>Pick your good feeling and voice:</strong> capture it the way it happened.
           </li>
           <li>
             <strong>Something Good:</strong> when nothing comes to mind, name what you're not feeling good about and{" "}

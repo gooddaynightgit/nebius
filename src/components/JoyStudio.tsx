@@ -26,7 +26,7 @@ import {
   openSavedJoyMoments,
 } from "@/lib/saved-joy-moments";
 
-export const FEEL_GOOD_VISUAL = "Feel good visual";
+export const PICK_HEADING = "Pick your good feeling";
 
 /** How long each choice waits for a yes or a tap. */
 const CHOICE_WAIT_MS = 4000;
@@ -281,7 +281,7 @@ export default function JoyStudio() {
               aria-controls="feel-good-visual"
               onClick={() => setVisualOpen((open) => !open)}
             >
-              <span>{FEEL_GOOD_VISUAL}</span>
+              <span>{PICK_HEADING}</span>
             </button>
           </h2>
           <div id="feel-good-visual" hidden={!visualOpen}>

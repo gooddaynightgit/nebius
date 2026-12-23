@@ -1013,7 +1013,7 @@ describe("app capture client contract", () => {
     expect(joy).not.toMatch(/playbackExample/);
     expect(joy).not.toMatch(/Example of tonight/);
     expect(joy).toMatch(/step-heading step-heading--navy/);
-    expect(joy).toMatch(/Feel good visual/);
+    expect(joy).toMatch(/Pick your good feeling/);
     expect(joy).not.toMatch(/Feel good voice/);
     expect(joy).not.toMatch(/already-picked/);
     expect(joy).not.toMatch(/alreadyPicked/);
@@ -1232,7 +1232,7 @@ describe("app capture client contract", () => {
     expect(src).not.toMatch(/Your photo/);
     expect(src).toMatch(/Add a photo/);
     expect(joy).toMatch(/className="step-heading step-heading--navy feel-good-toggle__heading"/);
-    expect(joy).toMatch(/Feel good visual/);
+    expect(joy).toMatch(/Pick your good feeling/);
     expect(joy).not.toMatch(/Feel good voice/);
     expect(joy).not.toMatch(/className="pill">Joy/);
     expect(src).not.toMatch(/<span className="pill">Story<\/span>/);
