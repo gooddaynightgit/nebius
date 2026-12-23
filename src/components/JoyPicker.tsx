@@ -24,6 +24,7 @@ function Emphasized({ text }: { text: string }) {
 export type JoyTrailingChoice = {
   id: string;
   title: string;
+  tagline?: string;
   onChoose: () => void;
 };
 
@@ -35,8 +36,10 @@ type JoyPickerProps = {
   joys?: readonly JoyType[];
   /** Visible question. Null hides it and keeps a screen-reader name. */
   legend?: ReactNode | null;
-  /** Extra radio after the catalog joys. Choosing it does not call onSelect. */
-  trailingChoice?: JoyTrailingChoice;
+  /** Extra radios after the catalog joys. Choosing one does not call onSelect. */
+  trailingChoices?: readonly JoyTrailingChoice[];
+  /** The choice the voice is on now, and the cue shown while it waits for an answer. */
+  spotlight?: { id: string; cue: string | null } | null;
   /** Bump this when the page is shown again so a cached trailing radio closes. */
   resetSignal?: number;
   /** Example-box heading. Defaults to the shared landing title. */
@@ -62,7 +65,8 @@ export default function JoyPicker({
   onSelect,
   joys = accordionJoys(),
   legend = LANDING.moment.joyLegend,
-  trailingChoice,
+  trailingChoices = [],
+  spotlight = null,
   resetSignal = 0,
   playbackTitle = LANDING.moment.playbackTitle,
   playbackEyebrow = LANDING.moment.playbackExample,
@@ -73,13 +77,14 @@ export default function JoyPicker({
   onEmptyChange,
 }: JoyPickerProps) {
   const [internalId, setInternalId] = useState<string | null>(null);
-  const [trailingOpen, setTrailingOpen] = useState(false);
+  const [trailingId, setTrailingId] = useState<string | null>(null);
+  const trailingOpen = trailingId !== null;
   const selected = selectedId === undefined ? internalId : selectedId;
   const panelRef = useRef<HTMLDivElement | null>(null);
   const unset = promptWhenEmpty && !selected && !trailingOpen;
 
   useEffect(() => {
-    setTrailingOpen(false);
+    setTrailingId(null);
   }, [resetSignal]);
 
   useEffect(() => {
@@ -97,16 +102,19 @@ export default function JoyPicker({
   }, [selected]);
 
   function pick(joy: JoyType) {
-    setTrailingOpen(false);
+    setTrailingId(null);
     if (selectedId === undefined) setInternalId(joy.id);
     onSelect?.(joy);
   }
 
-  function chooseTrailing() {
-    if (!trailingChoice) return;
-    setTrailingOpen(true);
-    trailingChoice.onChoose();
+  function chooseTrailing(choice: JoyTrailingChoice) {
+    setTrailingId(choice.id);
+    choice.onChoose();
   }
+
+  const lit = (id: string) => (spotlight?.id === id ? " joy--lit" : "");
+  const cue = (id: string) =>
+    spotlight?.id === id && spotlight.cue ? <span className="joy__cue">{spotlight.cue}</span> : null;
 
   return (
     <fieldset
@@ -124,7 +132,7 @@ export default function JoyPicker({
           const open = !trailingOpen && selected === joy.id;
           const panelId = `${idPrefix}-panel-${joy.id}`;
           return (
-            <div key={joy.id} className={open ? "joy is-open" : "joy"}>
+            <div key={joy.id} id={`${idPrefix}-choice-${joy.id}`} className={(open ? "joy is-open" : "joy") + lit(joy.id)}>
               <label className="joy__pick">
                 <input
                   type="radio"
@@ -141,6 +149,7 @@ export default function JoyPicker({
                 <span className="joy__copy">
                   <span className="joy__title">{joy.title}</span>
                   <span className="joy__tagline">{joy.tagline}</span>
+                  {cue(joy.id)}
                 </span>
               </label>
               {open ? (
@@ -171,22 +180,28 @@ export default function JoyPicker({
             </div>
           );
         })}
-        {trailingChoice ? (
-          <div className={trailingOpen ? "joy is-open" : "joy"}>
+        {trailingChoices.map((choice) => (
+          <div
+            key={choice.id}
+            id={`${idPrefix}-choice-${choice.id}`}
+            className={(trailingId === choice.id ? "joy is-open" : "joy") + lit(choice.id)}
+          >
             <label className="joy__pick">
               <input
                 type="radio"
                 name={name}
-                value={trailingChoice.id}
-                checked={trailingOpen}
-                onChange={chooseTrailing}
+                value={choice.id}
+                checked={trailingId === choice.id}
+                onChange={() => chooseTrailing(choice)}
               />
               <span className="joy__copy">
-                <span className="joy__title">{trailingChoice.title}</span>
+                <span className="joy__title">{choice.title}</span>
+                {choice.tagline ? <span className="joy__tagline">{choice.tagline}</span> : null}
+                {cue(choice.id)}
               </span>
             </label>
           </div>
-        ) : null}
+        ))}
       </div>
     </fieldset>
   );

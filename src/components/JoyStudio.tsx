@@ -11,8 +11,8 @@ import { withClientClock, useLocalDay } from "@/lib/client-day";
 import { readJson } from "@/lib/client-fetch";
 import { readChosenJoy, writeChosenJoy } from "@/lib/chosen-joy";
 import { localDay } from "@/lib/day";
-import { GUIDE, heardFlip, heardJoyId } from "@/lib/guide-lines";
-import { canHear, listen, myTurn, prepare, say, takeTurn, useVoiceGuide, welcomeDue, welcomeSaid } from "@/lib/voice-guide";
+import { FLIP_ID, FLIP_TAGLINE, FLIP_TITLE, GUIDE, GUIDE_CHOICES, heardChoice } from "@/lib/guide-lines";
+import { canHear, listen, myTurn, pause, prepare, say, takeTurn, useVoiceGuide, welcomeDue, welcomeSaid } from "@/lib/voice-guide";
 import { restoredJoyId } from "@/lib/journey";
 import { useRegisterStepForward } from "@/components/step-forward";
 import { LANDING, accordionJoys, getJoyById, type JoyType } from "@/lib/landing";
@@ -27,8 +27,9 @@ import {
 } from "@/lib/saved-joy-moments";
 
 export const FEEL_GOOD_VISUAL = "Feel good visual";
-export const FEEL_GOOD_VOICE = "Feel good voice";
-export const FLIP_IT = "Not feeling it? Flip it";
+
+/** How long each choice waits for a yes or a tap. */
+const CHOICE_WAIT_MS = 4000;
 
 type SavedMoment = { id: string; day: string; createdAt: string };
 
@@ -49,7 +50,9 @@ export default function JoyStudio() {
   const [savedMoments, setSavedMoments] = useState<SavedMoment[]>([]);
   const [needsJoyPick, setNeedsJoyPick] = useState(true);
   const [joyMissed, setJoyMissed] = useState(false);
-  const [visualOpen, setVisualOpen] = useState(false);
+  // Every choice lives in this one list now, so it is open from the start.
+  const [visualOpen, setVisualOpen] = useState(true);
+  const [spotlight, setSpotlight] = useState<{ id: string; cue: string | null } | null>(null);
   useEffect(() => {
     if (joyMissed) setVisualOpen(true);
   }, [joyMissed]);
@@ -167,40 +170,57 @@ export default function JoyStudio() {
     if (!guide.on || (pathname && pathname !== "/app/joy")) return;
     const mine = takeTurn();
     setVisualOpen(true);
-    prepare([GUIDE.joyAsk, GUIDE.joyList, GUIDE.joyFlip, GUIDE.joyHow]);
+    const hearing = canHear();
+    const opening = hearing ? GUIDE.joyAsk : GUIDE.joyAskTap;
+    prepare([opening, GUIDE_CHOICES[0].say, GUIDE_CHOICES[0].ask]);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const show = (id: string) =>
+      document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+    const go = (id: string) => {
+      setSpotlight(null);
+      const joy = getJoyById(id);
+      if (joy) pickJoyRef.current(joy);
+      else router.push("/something-good");
+    };
     void (async () => {
       if (welcomeDue()) {
         if (!(await say(GUIDE.welcome, mine))) return;
         welcomeSaid();
       }
-      for (const line of [GUIDE.joyAsk, GUIDE.joyList]) if (!(await say(line, mine))) return;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const show = (id: string, block: ScrollLogicalPosition) =>
-        document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block });
-      show("voice-heading", "center");
-      if (!(await say(GUIDE.joyFlip, mine))) return;
-      show("feel-good-visual", "start");
-      if (!canHear()) {
-        await say(GUIDE.joyTap, mine);
-        return;
+      if (!(await say(opening, mine))) return;
+      for (const [index, choice] of GUIDE_CHOICES.entries()) {
+        const next = GUIDE_CHOICES[index + 1];
+        prepare(next ? [choice.ask, next.say, next.ask] : [choice.ask, GUIDE.joyAgain]);
+        setSpotlight({ id: choice.id, cue: null });
+        show(`app-joy-choice-${choice.id}`);
+        if (!(await say(choice.say, mine)) || !(await say(choice.ask, mine))) return;
+        // The pause is theirs: the card glows and says what to do.
+        setSpotlight({ id: choice.id, cue: hearing ? "Yours? Say yes, or tap" : "Yours? Tap here" });
+        const since = Date.now();
+        const wanted = hearing ? heardChoice((await listen(mine, undefined, CHOICE_WAIT_MS)) ?? "", choice.id) : null;
+        if (!myTurn(mine)) return;
+        if (wanted) {
+          go(wanted);
+          return;
+        }
+        // If the microphone closes early, the time to tap stays the same.
+        if (!(await pause(mine, Math.max(400, CHOICE_WAIT_MS - (Date.now() - since))))) return;
       }
-      if (!(await say(GUIDE.joyHow, mine))) return;
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        const said = (await listen(mine)) ?? "";
-        if (heardFlip(said) && myTurn(mine)) {
-          router.push("/something-good");
+      setSpotlight(null);
+      show("joy-heading");
+      if (hearing) {
+        if (!(await say(GUIDE.joyAgain, mine))) return;
+        const wanted = heardChoice((await listen(mine)) ?? "", null);
+        if (!myTurn(mine)) return;
+        if (wanted) {
+          go(wanted);
           return;
         }
-        const joy = getJoyById(heardJoyId(said));
-        if (joy) {
-          pickJoyRef.current(joy);
-          return;
-        }
-        if (attempt === 0 && !(await say(GUIDE.joyHow, mine))) return;
       }
       await say(GUIDE.joyTap, mine);
     })();
     return () => {
+      setSpotlight(null);
       takeTurn();
     };
   }, [guide.on, guide.round, pathname, router]);
@@ -284,11 +304,20 @@ export default function JoyStudio() {
             promptWhenEmpty
             emptyAlert={joyMissed}
             onEmptyChange={reportJoyEmpty}
-            trailingChoice={{
-              id: SAVED_JOY_MOMENTS_ID,
-              title: SAVED_JOY_MOMENTS_LABEL,
-              onChoose: () => openSavedJoyMoments((href) => window.location.assign(href)),
-            }}
+            spotlight={spotlight}
+            trailingChoices={[
+              {
+                id: FLIP_ID,
+                title: FLIP_TITLE,
+                tagline: FLIP_TAGLINE,
+                onChoose: () => router.push("/something-good"),
+              },
+              {
+                id: SAVED_JOY_MOMENTS_ID,
+                title: SAVED_JOY_MOMENTS_LABEL,
+                onChoose: () => openSavedJoyMoments((href) => window.location.assign(href)),
+              },
+            ]}
           />
           {savedMoments.length ? (
             <nav
@@ -325,29 +354,6 @@ export default function JoyStudio() {
             ) : null}
           </div>
           <span className="card__wash card__wash--note" aria-hidden="true"></span>
-        </section>
-
-        <section className="card card--lavender card--moment" aria-labelledby="voice-heading">
-          <h2 id="voice-heading" className="step-heading step-heading--navy feel-good-toggle__heading">
-            <span className="feel-good-toggle feel-good-toggle--static">
-              <span>{FEEL_GOOD_VOICE}</span>
-            </span>
-          </h2>
-          <div className="feel-good-voice">
-            <Link className="step-next feel-good-flip" href="/something-good">
-              <span>{FLIP_IT}</span>
-              <svg className="step-next__arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M5 12h13M13 6l6 6-6 6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
-          </div>
         </section>
 
         <HappyBubble text={LANDING.footer.somethingGood} />

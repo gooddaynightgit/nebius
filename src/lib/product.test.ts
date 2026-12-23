@@ -1014,7 +1014,7 @@ describe("app capture client contract", () => {
     expect(joy).not.toMatch(/Example of tonight/);
     expect(joy).toMatch(/step-heading step-heading--navy/);
     expect(joy).toMatch(/Feel good visual/);
-    expect(joy).toMatch(/Feel good voice/);
+    expect(joy).not.toMatch(/Feel good voice/);
     expect(joy).not.toMatch(/already-picked/);
     expect(joy).not.toMatch(/alreadyPicked/);
     expect(joy).not.toMatch(/GradientPhrase/);
@@ -1022,7 +1022,7 @@ describe("app capture client contract", () => {
     expect(joy).toMatch(/SAVED_JOY_MOMENTS_LABEL/);
     expect(joy).toMatch(/openSavedJoyMoments/);
     expect(joy).toMatch(/chooseStoryJoy/);
-    expect(joy).toMatch(/trailingChoice/);
+    expect(joy).toMatch(/trailingChoices/);
     expect(picker).toMatch(/accordionJoys/);
     expect(src).not.toMatch(/What kind of quiet joy was it\?/);
     expect(src).not.toMatch(/href="#yours"/);
@@ -1233,7 +1233,7 @@ describe("app capture client contract", () => {
     expect(src).toMatch(/Add a photo/);
     expect(joy).toMatch(/className="step-heading step-heading--navy feel-good-toggle__heading"/);
     expect(joy).toMatch(/Feel good visual/);
-    expect(joy).toMatch(/Feel good voice/);
+    expect(joy).not.toMatch(/Feel good voice/);
     expect(joy).not.toMatch(/className="pill">Joy/);
     expect(src).not.toMatch(/<span className="pill">Story<\/span>/);
     expect(joy).not.toMatch(/<span className="pill">Story/);

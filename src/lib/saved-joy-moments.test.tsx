@@ -42,11 +42,11 @@ describe("saved joy moments", () => {
         name="quiet-joy-app"
         joys={accordionJoys()}
         onSelect={(joy) => chosen.push(joy.id)}
-        trailingChoice={{
+        trailingChoices={[{
           id: SAVED_JOY_MOMENTS_ID,
           title: SAVED_JOY_MOMENTS_LABEL,
           onChoose: () => chosen.push(SAVED_JOY_MOMENTS_ID),
-        }}
+        }]}
       />,
     );
     const landing = renderToStaticMarkup(<JoyPicker />);

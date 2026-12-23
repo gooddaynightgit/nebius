@@ -188,6 +188,11 @@ export async function say(text: string, mine: number, rate: SgRate = "slow"): Pr
   return true;
 }
 
+/** A quiet moment to choose in. True while it is still this page's turn. */
+export function pause(mine: number, ms: number): Promise<boolean> {
+  return new Promise((resolve) => window.setTimeout(() => resolve(myTurn(mine)), ms));
+}
+
 type SpeechResult = { 0: { transcript: string }; isFinal: boolean };
 type Recognizer = {
   lang: string;
@@ -207,7 +212,7 @@ export function canHear(): boolean {
 }
 
 /** Listen for one answer. Null when nothing was heard, listening is unavailable, or the turn has passed. */
-export function listen(mine: number, onWords?: (text: string) => void): Promise<string | null> {
+export function listen(mine: number, onWords?: (text: string) => void, waitMs = LISTEN_MS): Promise<string | null> {
   if (!myTurn(mine) || !canHear()) return Promise.resolve(null);
   const w = window as unknown as { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer };
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
@@ -225,7 +230,7 @@ export function listen(mine: number, onWords?: (text: string) => void): Promise<
       update({ status: "quiet" });
       resolve(heard.trim() || null);
     };
-    const limit = window.setTimeout(() => ear.stop(), LISTEN_MS);
+    let limit = window.setTimeout(() => ear.stop(), waitMs);
     ear.lang = navigator.language || "en-GB";
     ear.interimResults = true;
     ear.continuous = false;
@@ -233,6 +238,9 @@ export function listen(mine: number, onWords?: (text: string) => void): Promise<
       if (!myTurn(mine)) return;
       // Android repeats the whole sentence in each result, so the last one is the full answer.
       heard = event.results[event.results.length - 1]?.[0]?.transcript ?? heard;
+      // They have started, so give them room to finish.
+      window.clearTimeout(limit);
+      limit = window.setTimeout(() => ear.stop(), LISTEN_MS);
       onWords?.(heard);
     };
     ear.onend = finish;
