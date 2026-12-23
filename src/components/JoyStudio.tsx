@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import HappyBubble from "@/components/HappyBubble";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import JoyPicker from "@/components/JoyPicker";
 import SiteFooter from "@/components/SiteFooter";
 import { readCaptureStash } from "@/lib/capture-stash";
@@ -11,6 +11,8 @@ import { withClientClock, useLocalDay } from "@/lib/client-day";
 import { readJson } from "@/lib/client-fetch";
 import { readChosenJoy, writeChosenJoy } from "@/lib/chosen-joy";
 import { localDay } from "@/lib/day";
+import { GUIDE, heardJoyId } from "@/lib/guide-lines";
+import { canHear, listen, prepare, say, takeTurn, useVoiceGuide, welcomeDue, welcomeSaid } from "@/lib/voice-guide";
 import { restoredJoyId } from "@/lib/journey";
 import { useRegisterStepForward } from "@/components/step-forward";
 import { LANDING, accordionJoys, getJoyById, type JoyType } from "@/lib/landing";
@@ -40,6 +42,8 @@ function savedDay(story: { day?: string; createdAt: string }): string {
 export default function JoyStudio() {
   const day = useLocalDay();
   const pathname = usePathname();
+  const router = useRouter();
+  const guide = useVoiceGuide();
   const [selectedJoyId, setSelectedJoyId] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [savedMoments, setSavedMoments] = useState<SavedMoment[]>([]);
@@ -149,11 +153,49 @@ export default function JoyStudio() {
     chooseStoryJoy(joy.id, (joyId) => {
       writeChosenJoy(day, joyId);
       setSelectedJoyId(joyId);
+      // With the voice on, choosing is the whole step: the photo page opens by itself.
+      if (guide.on) {
+        takeTurn();
+        void uploadPhoto(joy);
+      }
     });
   }
+  const pickJoyRef = useRef(pickJoy);
+  pickJoyRef.current = pickJoy;
 
-  async function uploadPhoto() {
-    const selectedJoy = getJoyById(selectedJoyId) ?? getJoyById(readChosenJoy(day));
+  useEffect(() => {
+    if (!guide.on || (pathname && pathname !== "/app/joy")) return;
+    const mine = takeTurn();
+    setVisualOpen(true);
+    prepare([GUIDE.joyAsk, GUIDE.joyList, GUIDE.joyHow]);
+    void (async () => {
+      if (welcomeDue()) {
+        if (!(await say(GUIDE.welcome, mine))) return;
+        welcomeSaid();
+      }
+      for (const line of [GUIDE.joyAsk, GUIDE.joyList]) if (!(await say(line, mine))) return;
+      if (!canHear()) {
+        await say(GUIDE.joyTap, mine);
+        return;
+      }
+      if (!(await say(GUIDE.joyHow, mine))) return;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const joy = getJoyById(heardJoyId((await listen(mine)) ?? ""));
+        if (joy) {
+          pickJoyRef.current(joy);
+          return;
+        }
+        if (attempt === 0 && !(await say(GUIDE.joyHow, mine))) return;
+      }
+      await say(GUIDE.joyTap, mine);
+    })();
+    return () => {
+      takeTurn();
+    };
+  }, [guide.on, guide.round, pathname]);
+
+  async function uploadPhoto(chosen?: JoyType) {
+    const selectedJoy = chosen ?? getJoyById(selectedJoyId) ?? getJoyById(readChosenJoy(day));
     if (!selectedJoy) {
       setJoyMissed(true);
       return;
@@ -182,7 +224,10 @@ export default function JoyStudio() {
     } catch {
       signedIn = false;
     }
-    window.location.assign(uploadPhotoDestination(signedIn, game));
+    const next = uploadPhotoDestination(signedIn, game);
+    // Staying in the same page load keeps the sound allowed on phones.
+    if (guide.on) router.push(next);
+    else window.location.assign(next);
   }
 
   useRegisterStepForward(null);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import AccountMenu from "@/components/AccountMenu";
+import { GuideOnPages } from "@/components/VoiceGuide";
 import FeedbackRibbon from "@/components/FeedbackRibbon";
 import JourneyProgress from "@/components/JourneyProgress";
 import { JourneyProvider } from "@/components/journey-gate";
@@ -77,6 +78,7 @@ export default function RootLayout({
             <a className="skip-link" href="#main">
               Skip to content
             </a>
+            <GuideOnPages />
             <JourneyProgress />
             {children}
             <AccountMenu />

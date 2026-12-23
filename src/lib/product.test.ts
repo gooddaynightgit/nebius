@@ -933,7 +933,7 @@ describe("app capture client contract", () => {
     expect(src).not.toMatch(/className="pill">Joy/);
     expect(joyPage).toMatch(/JoyStudio/);
     expect(joy).toMatch(/writeChosenJoy/);
-    expect(joy).not.toMatch(/router\.push/);
+    expect(joy).toMatch(/if \(guide\.on\) router\.push\(next\);\s+else window\.location\.assign\(next\);/);
     expect(joy).toMatch(/href="\/"/);
     expect(joy).not.toMatch(/step-back-arrow/);
     expect(joy).not.toMatch(/STEP_LABEL/);

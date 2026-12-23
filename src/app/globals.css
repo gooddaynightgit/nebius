@@ -5836,3 +5836,52 @@ body:has(.step-float) .moments-stack {
 .moments-paypal__button.moments-card-pay__button:hover {
   background: #0e2436;
 }
+
+/* Voice guide: one small button in the empty band of the top bar. */
+.guide-button {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: max-content;
+  min-height: 2.25rem;
+  margin: 0.35rem auto 0.1rem;
+  padding: 0.25rem 0.9rem;
+  border: 2px solid var(--lime);
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--lime);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.guide-button--on {
+  background: var(--lime);
+  color: var(--navy);
+}
+
+.guide-button--listening {
+  box-shadow: 0 0 0 4px rgba(212, 255, 0, 0.35);
+}
+
+.guide-button svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+}
+
+.guide-button:focus-visible {
+  outline: 3px solid #f4f7fb;
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .guide-button {
+    margin: -1.35rem auto 0.3rem;
+  }
+}

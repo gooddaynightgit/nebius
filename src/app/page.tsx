@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import HappyBubble from "@/components/HappyBubble";
+import { GuideStart } from "@/components/VoiceGuide";
 import {
   FEEL_GOOD_HREF,
   FEEL_GOOD_LABEL,
@@ -63,12 +64,14 @@ export default function HomePage() {
       <main id="main">
         <h1 className="visually-hidden">GoodDayNight — how to feel good</h1>
         <nav className="home-doors" aria-label="GoodDayNight">
-          <Link className="shape-cta shape-cta--circle" href={FEEL_GOOD_HREF}>
-            <span className="shape-cta__core">
-              <span className="shape-cta__main">{FEEL_GOOD_LABEL}</span>
-              <Arrow />
-            </span>
-          </Link>
+          <GuideStart>
+            <Link className="shape-cta shape-cta--circle" href={FEEL_GOOD_HREF}>
+              <span className="shape-cta__core">
+                <span className="shape-cta__main">{FEEL_GOOD_LABEL}</span>
+                <Arrow />
+              </span>
+            </Link>
+          </GuideStart>
           <Link className="shape-cta shape-cta--square" href={GOOD_NEWS_HREF}>
             <span className="shape-cta__core">
               <span className="shape-cta__main">{GOOD_NEWS_LABEL}</span>

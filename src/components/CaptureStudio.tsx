@@ -17,6 +17,8 @@ import { withClientClock, useLocalDay } from "@/lib/client-day";
 import { readChosenJoy, writeChosenJoy } from "@/lib/chosen-joy";
 import { JOY_NEED, explainClientFetchError, isReachabilityError, readJson } from "@/lib/client-fetch";
 import { journeyNextLabel, journeyStep, restoredJoyId, restoredMomentText, reviewCaptureView } from "@/lib/journey";
+import { GUIDE, heardCaption, heardYesNo } from "@/lib/guide-lines";
+import { listen, myTurn, prepare, say, takeTurn, useVoiceGuide } from "@/lib/voice-guide";
 import { useRegisterStepForward } from "@/components/step-forward";
 import { LANDING, PHOTO_MAX_BYTES, WHISPER_MAX, getJoyById } from "@/lib/landing";
 import { capturePreviewSrc, isCaptureQuestionOpen } from "@/lib/photo-preview";
@@ -106,6 +108,7 @@ export default function CaptureStudio() {
   const captionId = useId();
   const captionRef = useRef<HTMLInputElement | null>(null);
   const router = useRouter();
+  const guide = useVoiceGuide();
   const takeInputRef = useRef<HTMLInputElement | null>(null);
   const liveVideoRef = useRef<HTMLVideoElement | null>(null);
   const photoUrlRef = useRef<string | null>(null);
@@ -423,6 +426,51 @@ export default function CaptureStudio() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [captionScroll, questionOpen]);
+
+  // Arthur's part: one short turn for each thing this page asks for.
+  const guideAsk =
+    !guide.on || review || busy || !hydrated || !captureOpen || (pathname && pathname !== "/app")
+      ? null
+      : reviewView.showQuestion
+        ? "good"
+        : spark && !sparkPending
+          ? "spark"
+          : !photoOnScreen && !liveStream && !sparkPending
+            ? "photo"
+            : null;
+  useEffect(() => {
+    if (!guideAsk) return;
+    const mine = takeTurn();
+    void (async () => {
+      if (guideAsk === "photo") {
+        await say(GUIDE.photo, mine);
+        return;
+      }
+      if (guideAsk === "spark") {
+        prepare([GUIDE.good, GUIDE.glow]);
+        if (!(await say(spark ?? "", mine))) return;
+        const answer = heardYesNo((await listen(mine)) ?? "");
+        if (answer && myTurn(mine)) chooseSpark(answer);
+        return;
+      }
+      if (captionRef.current?.value.trim()) return;
+      if (!(await say(GUIDE.good, mine))) return;
+      const said = await listen(mine, (text) => {
+        setCaption(heardCaption(text, WHISPER_MAX));
+        setCaptionMissed(false);
+      });
+      if (!said || !myTurn(mine)) return;
+      const kept = heardCaption(said, WHISPER_MAX);
+      setCaption(kept);
+      if (!(await say(GUIDE.glow, mine))) return;
+      // Touching the box takes the turn back, so their edit is never sent early.
+      if (captionRef.current?.value === kept) captureFormRef.current?.requestSubmit();
+    })();
+    return () => {
+      takeTurn();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guideAsk, guide.round, sparkGeneration]);
 
   function stopLiveCamera() {
     liveStream?.getTracks().forEach((track) => track.stop());
@@ -1006,6 +1054,9 @@ export default function CaptureStudio() {
                 aria-invalid={captionMissed || undefined}
                 aria-describedby={captionMissed ? "caption-need" : undefined}
                 value={caption}
+                onFocus={() => {
+                  if (guide.on) takeTurn();
+                }}
                 onChange={(event) => {
                   const next = event.target.value.replace(/[\r\n]+/g, " ").slice(0, WHISPER_MAX);
                   setCaption(next);

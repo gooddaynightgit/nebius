@@ -4,6 +4,7 @@ import { Suspense, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AppProgressContext, BuyerGateContext } from "@/components/journey-gate";
+import { GuideButton } from "@/components/VoiceGuide";
 import { useStepForward } from "@/components/step-forward";
 import {
   JOURNEY_FINISHED_CAPTION,
@@ -113,6 +114,7 @@ export function JourneyBar({ step }: { step: number }) {
             })}
           </ol>
         </div>
+        <GuideButton />
         <div className={finished ? "journey__captions journey__captions--finished" : "journey__captions"}>
           <div className="journey__lead">
             <p className="journey__now" aria-hidden="true">

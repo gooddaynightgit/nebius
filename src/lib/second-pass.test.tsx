@@ -14,6 +14,11 @@ import { localDay } from "@/lib/day";
 import { photoButtonsEnabled, uploadPhotoDestination } from "@/lib/photo-entry";
 import { SAVED_JOY_MOMENTS_ID } from "@/lib/saved-joy-moments";
 
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: vi.fn() }),
+}));
+
 const assigned: string[] = [];
 
 function jsonResponse(body: unknown, status = 200): Response {

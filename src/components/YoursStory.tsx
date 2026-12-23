@@ -30,6 +30,8 @@ import {
   nextStoryOpeningIndex,
 } from "@/lib/story-opening";
 import type { CaptureRecord, StoryRecord } from "@/lib/types";
+import { GUIDE } from "@/lib/guide-lines";
+import { say, takeTurn, useVoiceGuide } from "@/lib/voice-guide";
 import { journeyNextLabel } from "@/lib/journey";
 import { useReportAppProgress } from "@/components/journey-gate";
 import { useRegisterStepForward } from "@/components/step-forward";
@@ -119,6 +121,7 @@ export default function YoursStory() {
   const requestedStory = searchParams.get("story") || "";
   const requestedMoment = searchParams.get("moment") || "";
   const readyStoryId = state.status === "ready" ? state.story.id : "";
+  const guide = useVoiceGuide();
   const readyBody =
     state.status === "ready" ? displayKeepsakeText(state.story.body, state.story.id) : "";
   const weaved = splitKeepsakeClosing(readyBody);
@@ -328,6 +331,27 @@ export default function YoursStory() {
     };
   }, [readyBody, readyPhotoId, readyStoryId]);
 
+  /** The finished moment in Arthur's voice: the story, then its closing line. */
+  async function readMoment(record: StoryRecord, before: readonly string[] = []) {
+    const mine = takeTurn();
+    setPlaying(true);
+    const { story, closing } = splitKeepsakeClosing(displayKeepsakeText(record.body, record.id));
+    for (const line of [...before, displayStoryText(record.title), story, closing]) {
+      if (line && !(await say(line, mine))) break;
+    }
+    setPlaying(false);
+  }
+
+  const readyStory = state.status === "ready" ? state.story : null;
+  useEffect(() => {
+    if (!guide.on || !readyStory || !requestedMoment) return;
+    void readMoment(readyStory, [GUIDE.ready]);
+    return () => {
+      takeTurn();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guide.on, guide.round, readyStory?.id, requestedMoment]);
+
   function speakStory(record: StoryRecord) {
     window.speechSynthesis?.cancel();
     if (record.tts.status === "sonic") {
@@ -339,15 +363,7 @@ export default function YoursStory() {
       audio.onended = () => setPlaying(false);
       return;
     }
-    const spokenBody = displayKeepsakeText(record.body, record.id);
-    const spokenTitle = displayStoryText(record.title);
-    const spoken = spokenTitle ? `${spokenTitle}. ${spokenBody}` : spokenBody;
-    const utterance = new SpeechSynthesisUtterance(spoken);
-    utterance.rate = 0.82;
-    utterance.pitch = 0.88;
-    utterance.onend = () => setPlaying(false);
-    setPlaying(true);
-    window.speechSynthesis?.speak(utterance);
+    void readMoment(record);
   }
 
   async function keepTonight() {
@@ -479,7 +495,7 @@ export default function YoursStory() {
                 aria-label={playing ? LANDING.app.pause : LANDING.app.playMoment}
                 onClick={() => {
                   if (playing) {
-                    window.speechSynthesis?.cancel();
+                    takeTurn();
                     audioRef.current?.pause();
                     setPlaying(false);
                     return;

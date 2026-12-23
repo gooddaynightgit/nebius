@@ -5,7 +5,7 @@ import type { SgRate } from "./something-good-mcp";
 
 /** The Something Good voice: Arthur, British English, Amazon Polly's generative engine. */
 export const SG_VOICE_ID = "Arthur";
-export const SG_SPEAK_MAX = 420;
+export const SG_SPEAK_MAX = 900;
 /** Slightly slower than his natural pace; the breath lines slower still. */
 export const SG_SPEAK_RATE: Record<SgRate, string> = { medium: "92%", slow: "88%", "x-slow": "75%" };
 

@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { authAttempt, type AuthBody } from "@/lib/auth-note";
 import { readResponsePayload } from "@/lib/client-fetch";
 import { followVerifiedLogin } from "@/lib/login-destination";
+import { useVoiceGuide } from "@/lib/voice-guide";
 import { PRIVACY_NOTE } from "@/lib/privacy";
 import {
   REQUEST_SENT,
@@ -36,6 +38,8 @@ function emailOk(raw: string): boolean {
 
 /** `onVerified` lets another page (Something Good) carry on in place instead of redirecting. */
 export default function SignInForm({ onVerified }: { onVerified?: () => void } = {}) {
+  const router = useRouter();
+  const guide = useVoiceGuide();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [note, setNote] = useState<string | null>(null);
@@ -131,7 +135,10 @@ export default function SignInForm({ onVerified }: { onVerified?: () => void } =
         onVerified();
         return;
       }
-      window.location.assign(followVerifiedLogin(data.next));
+      const next = followVerifiedLogin(data.next);
+      // Staying in the same page load keeps Arthur's sound allowed on phones.
+      if (guide.on) router.push(next);
+      else window.location.assign(next);
     } catch {
       setNote("We couldn’t check that code right now.");
     } finally {
