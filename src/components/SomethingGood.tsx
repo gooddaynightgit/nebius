@@ -58,6 +58,12 @@ type Recognizer = {
 };
 type RecognizerCtor = new () => Recognizer;
 
+/** A silent moment of sound, played inside the Start tap so phones allow the voice that follows. */
+const SILENCE_WAV =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+/** If Arthur has not arrived by now, the phone's own voice says the line. */
+const ARTHUR_WAIT_MS = 6000;
+
 const hasVoice = () => typeof window !== "undefined" && "speechSynthesis" in window;
 function recognizerCtor(): RecognizerCtor | null {
   if (typeof window === "undefined") return null;
@@ -105,13 +111,42 @@ export default function SomethingGood() {
   const baseRef = useRef("");
   const sessionRef = useRef("");
   const headingRef = useRef<HTMLHeadingElement>(null);
+  /** One player for every line: phones only trust the one that was tapped. */
+  const playerRef = useRef<HTMLAudioElement | null>(null);
+  const spokenRef = useRef<Map<string, Promise<string | null>>>(new Map());
+
+  /** Arthur's audio for a line, fetched once and kept while the page is open. Null when unavailable. */
+  const arthur = (text: string, rate: SgRate): Promise<string | null> => {
+    const key = `${rate}|${text}`;
+    const kept = spokenRef.current.get(key);
+    if (kept) return kept;
+    const made = fetch("/api/something-good/voice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ text, rate }),
+    })
+      .then(async (res) => (res.ok ? URL.createObjectURL(await res.blob()) : null))
+      .catch(() => null);
+    spokenRef.current.set(key, made);
+    void made.then((url) => {
+      if (!url) spokenRef.current.delete(key);
+    });
+    return made;
+  };
+
+  const hush = () => {
+    playerRef.current?.pause();
+    if (hasVoice()) window.speechSynthesis.cancel();
+  };
 
   useEffect(() => {
     setCanListen(Boolean(recognizerCtor()));
     countryRef.current = sgCountry();
     return () => {
       runRef.current += 1;
-      if (hasVoice()) window.speechSynthesis.cancel();
+      hush();
+      for (const made of spokenRef.current.values()) void made.then((url) => url && URL.revokeObjectURL(url));
       wantListenRef.current = false;
       if (silenceRef.current) window.clearTimeout(silenceRef.current);
       recRef.current?.stop();
@@ -176,7 +211,36 @@ export default function SomethingGood() {
 
   const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
-  const say = (text: string, rate: SgRate, run: number, lift = false) =>
+  /** True once Arthur has said the line; false when the phone's own voice should say it instead. */
+  const sayAsArthur = async (text: string, rate: SgRate, run: number): Promise<boolean> => {
+    const player = playerRef.current;
+    if (!player) return false;
+    const url = await Promise.race([arthur(text, rate), wait(ARTHUR_WAIT_MS).then(() => null)]);
+    if (runRef.current !== run) return true;
+    if (!url) return false;
+    return new Promise<boolean>((resolve) => {
+      let limit = 0;
+      const finish = (said: boolean) => {
+        window.clearTimeout(limit);
+        player.onended = player.onerror = player.onpause = null;
+        resolve(said);
+      };
+      player.onended = () => finish(true);
+      player.onpause = () => finish(true);
+      player.onerror = () => finish(false);
+      limit = window.setTimeout(() => finish(true), Math.max(8000, text.length * 200));
+      player.src = url;
+      player.play().catch(() => finish(false));
+    });
+  };
+
+  const say = async (text: string, rate: SgRate, run: number, lift = false) => {
+    if (runRef.current !== run) return;
+    if (voiceRef.current && (await sayAsArthur(text, rate, run))) return;
+    return sayWithPhone(text, rate, run, lift);
+  };
+
+  const sayWithPhone = (text: string, rate: SgRate, run: number, lift = false) =>
     new Promise<void>((resolve) => {
       if (runRef.current !== run) return resolve();
       if (!voiceRef.current || !hasVoice()) {
@@ -240,7 +304,7 @@ export default function SomethingGood() {
   const playFrom = async (which: "opening" | "closing", from: number) => {
     const steps = which === "opening" ? openingRef.current : closingRef.current;
     const run = ++runRef.current;
-    if (hasVoice()) window.speechSynthesis.cancel();
+    hush();
     setStage(which);
     setPaused(false);
     setSpeaking(true);
@@ -253,6 +317,11 @@ export default function SomethingGood() {
       setLine(step.text);
       setExcited(step.excited ?? []);
       setPhase(step.phase ?? null);
+      // Have the rest of this line and the next one ready, so the pauses stay as written.
+      if (playerRef.current) {
+        const ahead = spentRef.current ? steps.slice(i, i + 3) : [step];
+        for (const next of ahead) for (const part of next.speak ?? [next.text]) void arthur(part, next.rate);
+      }
       if (step.speak?.length) {
         for (let p = 0; p < step.speak.length; p += 1) {
           if (runRef.current !== run) return;
@@ -291,6 +360,11 @@ export default function SomethingGood() {
       return;
     }
     // Unlock speech inside the tap itself; some phones block speech that starts after a network wait.
+    if (voiceRef.current) {
+      const player = (playerRef.current ??= new Audio());
+      player.src = SILENCE_WAV;
+      void player.play().catch(() => {});
+    }
     if (voiceRef.current && hasVoice()) {
       window.speechSynthesis.cancel();
       const unlock = new SpeechSynthesisUtterance(" ");
@@ -459,7 +533,7 @@ export default function SomethingGood() {
   const stopVoice = () => {
     runRef.current += 1;
     setSpeaking(false);
-    if (hasVoice()) window.speechSynthesis.cancel();
+    hush();
     if (mode === "playing") {
       setPhase(null);
       setPaused(true);
@@ -469,7 +543,7 @@ export default function SomethingGood() {
   const cancelSpeech = () => {
     runRef.current += 1;
     setSpeaking(false);
-    if (hasVoice()) window.speechSynthesis.cancel();
+    hush();
   };
 
   const goPrev = () => {
@@ -523,7 +597,7 @@ export default function SomethingGood() {
     changesRef.current = 0;
     stopListening();
     runRef.current += 1;
-    if (hasVoice()) window.speechSynthesis.cancel();
+    hush();
     setMode("start");
   };
 
