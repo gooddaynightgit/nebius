@@ -38,8 +38,8 @@ type JoyPickerProps = {
   legend?: ReactNode | null;
   /** Extra radios after the catalog joys. Choosing one does not call onSelect. */
   trailingChoices?: readonly JoyTrailingChoice[];
-  /** The choice the voice is on now, and the cue shown while it waits for an answer. */
-  spotlight?: { id: string; cue: string | null } | null;
+  /** The choice the voice is on now. */
+  spotlight?: string | null;
   /** Bump this when the page is shown again so a cached trailing radio closes. */
   resetSignal?: number;
   /** Example-box heading. Defaults to the shared landing title. */
@@ -112,9 +112,7 @@ export default function JoyPicker({
     choice.onChoose();
   }
 
-  const lit = (id: string) => (spotlight?.id === id ? " joy--lit" : "");
-  const cue = (id: string) =>
-    spotlight?.id === id && spotlight.cue ? <span className="joy__cue">{spotlight.cue}</span> : null;
+  const lit = (id: string) => (spotlight === id ? " joy--lit" : "");
 
   return (
     <fieldset
@@ -149,7 +147,6 @@ export default function JoyPicker({
                 <span className="joy__copy">
                   <span className="joy__title">{joy.title}</span>
                   <span className="joy__tagline">{joy.tagline}</span>
-                  {cue(joy.id)}
                 </span>
               </label>
               {open ? (
@@ -197,7 +194,6 @@ export default function JoyPicker({
               <span className="joy__copy">
                 <span className="joy__title">{choice.title}</span>
                 {choice.tagline ? <span className="joy__tagline">{choice.tagline}</span> : null}
-                {cue(choice.id)}
               </span>
             </label>
           </div>

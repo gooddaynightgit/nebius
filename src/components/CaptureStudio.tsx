@@ -17,7 +17,7 @@ import { withClientClock, useLocalDay } from "@/lib/client-day";
 import { readChosenJoy, writeChosenJoy } from "@/lib/chosen-joy";
 import { JOY_NEED, explainClientFetchError, isReachabilityError, readJson } from "@/lib/client-fetch";
 import { journeyNextLabel, journeyStep, restoredJoyId, restoredMomentText, reviewCaptureView } from "@/lib/journey";
-import { GUIDE, heardCaption, heardYesNo } from "@/lib/guide-lines";
+import { GUIDE, heardCaption } from "@/lib/guide-lines";
 import { listen, myTurn, prepare, say, takeTurn, useVoiceGuide } from "@/lib/voice-guide";
 import { useRegisterStepForward } from "@/components/step-forward";
 import { LANDING, PHOTO_MAX_BYTES, WHISPER_MAX, getJoyById } from "@/lib/landing";
@@ -448,9 +448,7 @@ export default function CaptureStudio() {
       }
       if (guideAsk === "spark") {
         prepare([GUIDE.good, GUIDE.glow]);
-        if (!(await say(spark ?? "", mine))) return;
-        const answer = heardYesNo((await listen(mine)) ?? "");
-        if (answer && myTurn(mine)) chooseSpark(answer);
+        await say(spark ?? "", mine);
         return;
       }
       if (captionRef.current?.value.trim()) return;
